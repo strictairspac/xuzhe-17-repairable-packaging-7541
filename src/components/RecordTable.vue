@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Field, Item } from '../core/types'
-defineProps<{ items: Item[]; fields: Field[]; editable: boolean }>()
+defineProps<{ items: Item[]; fields: Field[]; editable: boolean; pendingEdges?: string[] }>()
 defineEmits<{ edit: [item: Item] }>()
 </script>
 
@@ -12,7 +12,14 @@ defineEmits<{ edit: [item: Item] }>()
       <th scope="col">备注</th><th v-if="editable" scope="col">操作</th>
     </tr></thead>
     <tbody><tr v-for="item in items" :key="item.id"><th scope="row">{{ item.name }}</th><td>{{ item.group }}</td>
-      <td v-for="field in fields" :key="field.key">{{ item.values[field.key] }}</td><td>{{ item.note || '—' }}</td>
+      <td v-for="field in fields" :key="field.key">
+        {{ item.values[field.key] }}
+        <span
+          v-if="field.key === 'edge' && pendingEdges && pendingEdges.includes(String(item.values[field.key]))"
+          class="edge-pending"
+          :data-testid="'pending-edge-' + item.values[field.key]"
+        >待定</span>
+      </td><td>{{ item.note || '—' }}</td>
       <td v-if="editable"><AppButton class="small-button" :aria-label="'编辑 ' + item.name" @click="$emit('edit', item)">编辑</AppButton></td>
     </tr></tbody>
   </table></div>
